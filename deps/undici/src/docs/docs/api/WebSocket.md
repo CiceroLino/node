@@ -18,6 +18,7 @@ When passing an object as the second argument, the following options are availab
 * **protocols** `string | string[]` (optional) - Subprotocol(s) to request the server use.
 * **dispatcher** `Dispatcher` (optional) - A custom [`Dispatcher`](/docs/docs/api/Dispatcher.md) to use for the connection.
 * **headers** `HeadersInit` (optional) - Custom headers to include in the WebSocket handshake request.
+* **rejectUnauthorized** `boolean` (optional) - When `false`, disables TLS certificate validation for the WebSocket connection.
 
 ### Example:
 

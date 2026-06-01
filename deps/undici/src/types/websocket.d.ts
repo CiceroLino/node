@@ -147,7 +147,8 @@ export declare const ErrorEvent: {
 interface WebSocketInit {
   protocols?: string | string[],
   dispatcher?: Dispatcher,
-  headers?: HeadersInit
+  headers?: HeadersInit,
+  rejectUnauthorized?: boolean
 }
 
 interface WebSocketStreamOptions {

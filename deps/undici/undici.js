@@ -14905,6 +14905,7 @@ var require_connection = __commonJS({
     var { WebsocketFrameSend } = require_frame();
     var assert = require("node:assert");
     var { runtimeFeatures } = require_runtime_features();
+    var Agent = require_agent();
     var crypto = runtimeFeatures.has("crypto") ? require("node:crypto") : null;
     var warningEmitted = false;
     function establishWebSocketConnection(url, protocols, client, handler, options) {
@@ -14933,10 +14934,11 @@ var require_connection = __commonJS({
       }
       const permessageDeflate = "permessage-deflate; client_max_window_bits";
       request.headersList.append("sec-websocket-extensions", permessageDeflate, true);
+      const dispatcher = options.dispatcher ?? (options.rejectUnauthorized === void 0 ? void 0 : new Agent({ connect: { rejectUnauthorized: options.rejectUnauthorized } }));
       const controller = fetching({
         request,
         useParallelQueue: true,
-        dispatcher: options.dispatcher,
+        dispatcher,
         processResponse(response) {
           if (response.type === "error" || response.status !== 101) {
             if (response.socket?.session == null) {
@@ -15600,7 +15602,6 @@ var require_websocket = __commonJS({
     var { establishWebSocketConnection, closeWebSocketConnection, failWebsocketConnection } = require_connection();
     var { ByteParser } = require_receiver();
     var { kEnumerableProperty } = require_util();
-    var { getGlobalDispatcher: getGlobalDispatcher2 } = require_global2();
     var { ErrorEvent: ErrorEvent2, CloseEvent: CloseEvent2, createFastMessageEvent: createFastMessageEvent2 } = require_events();
     var { SendQueue } = require_sender();
     var { WebsocketFrameSend } = require_frame();
@@ -16036,12 +16037,15 @@ var require_websocket = __commonJS({
       },
       {
         key: "dispatcher",
-        converter: webidl.converters.any,
-        defaultValue: /* @__PURE__ */ __name(() => getGlobalDispatcher2(), "defaultValue")
+        converter: webidl.converters.any
       },
       {
         key: "headers",
         converter: webidl.nullableConverter(webidl.converters.HeadersInit)
+      },
+      {
+        key: "rejectUnauthorized",
+        converter: webidl.converters.boolean
       }
     ]);
     webidl.converters["DOMString or sequence<DOMString> or WebSocketInit"] = function(V) {

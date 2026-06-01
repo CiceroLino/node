@@ -9,6 +9,7 @@ const { getDecodeSplit } = require('../fetch/util')
 const { WebsocketFrameSend } = require('./frame')
 const assert = require('node:assert')
 const { runtimeFeatures } = require('../../util/runtime-features')
+const Agent = require('../../dispatcher/agent')
 
 const crypto = runtimeFeatures.has('crypto')
   ? require('node:crypto')
@@ -89,10 +90,14 @@ function establishWebSocketConnection (url, protocols, client, handler, options)
 
   // 11. Fetch request with useParallelQueue set to true, and
   //     processResponse given response being these steps:
+  const dispatcher = options.dispatcher ?? (options.rejectUnauthorized === undefined
+    ? undefined
+    : new Agent({ connect: { rejectUnauthorized: options.rejectUnauthorized } }))
+
   const controller = fetching({
     request,
     useParallelQueue: true,
-    dispatcher: options.dispatcher,
+    dispatcher,
     processResponse (response) {
       // 1. If response is a network error or its status is not 101,
       //    fail the WebSocket connection.
